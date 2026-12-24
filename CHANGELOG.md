@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.0](https://github.com/Lameco-Development/craft-rankroute/compare/0.3.0...1.0.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* the action paths of the old plugins no longer work. Change the URLs in every client before updating: /actions/_craft-entry-optimizer/optimized-entry becomes /actions/rankroute/optimizer/status, /actions/_craft-entry-optimizer/optimized-entry/export becomes /actions/rankroute/optimizer/export, /actions/_craft-entry-optimizer/optimized-entry/import becomes /actions/rankroute/optimizer/import, and /actions/_craft-seo-import/api/import becomes /actions/rankroute/seo/import.
+
+### Features
+
+* remove the legacy action paths ([f8d8351](https://github.com/Lameco-Development/craft-rankroute/commit/f8d8351848e3ba1b78cb53f9f9398a7858734956))
+
 ## [0.3.0](https://github.com/Lameco-Development/craft-rankroute/compare/0.2.0...0.3.0) (2026-11-04)
 
 
