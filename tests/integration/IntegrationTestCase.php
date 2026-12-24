@@ -55,7 +55,7 @@ abstract class IntegrationTestCase extends TestCase
 
     /**
      * Dispatches a route through the booted app the way an HTTP request would, per the
-     * Yii module/controllerMap resolution ADR 0002 depends on. Craft's own
+     * Yii module resolution. Craft's own
      * {@see \craft\web\Controller} needs a real web request, hence {@see CraftHarness::useWebRequest()}.
      *
      * @param array<string, mixed> $queryParams `$_GET`-equivalent for actions that read query params (e.g. `export`).
@@ -69,9 +69,8 @@ abstract class IntegrationTestCase extends TestCase
     ): Response {
         CraftHarness::useWebRequest();
 
-        // Craft only registers a plugin as a Yii module (ADR 0002) once it has actually
-        // been loaded; force that now, or createController() finds neither the plugin's
-        // own handle nor the legacy module ids `Plugin::init()` registers.
+        // Craft only registers a plugin as a Yii module once it has actually been loaded;
+        // force that now, or createController() does not find the plugin's handle.
         $this->plugin();
 
         $request = Craft::$app->getRequest();

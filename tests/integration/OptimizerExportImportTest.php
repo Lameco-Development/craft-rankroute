@@ -296,21 +296,4 @@ final class OptimizerExportImportTest extends ContentFixtureTestCase
         self::assertNotNull($draft);
         self::assertSame('Optimised SEO title', $draft->getFieldValue(self::SEOMATIC_HANDLE)->metaGlobalVars->seoTitle);
     }
-
-    /**
-     * ADR 0002: the legacy alias must produce the same document as the new path. One
-     * assertion is enough — the dispatch itself is covered by ActionDispatchTest.
-     */
-    public function testLegacyExportPathReturnsTheSameDocumentAsTheNewPath(): void
-    {
-        $newResponse = $this->runAction('rankroute/optimizer/export', 'Bearer correct-key', ['id' => $this->entryId]);
-        $legacyResponse = $this->runAction(
-            '_craft-entry-optimizer/optimized-entry/export',
-            'Bearer correct-key',
-            ['id' => $this->entryId],
-        );
-
-        self::assertSame(200, $legacyResponse->getStatusCode());
-        self::assertSame($newResponse->data, $legacyResponse->data);
-    }
 }

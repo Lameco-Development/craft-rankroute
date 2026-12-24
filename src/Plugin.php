@@ -5,8 +5,6 @@ namespace lameco\rankroute;
 use Craft;
 use craft\base\Plugin as BasePlugin;
 use craft\console\Application as ConsoleApplication;
-use lameco\rankroute\controllers\OptimizerController;
-use lameco\rankroute\controllers\SeoController;
 use lameco\rankroute\services\ElementResolver;
 use lameco\rankroute\services\ExportService;
 use lameco\rankroute\services\FieldHandlerRegistry;
@@ -82,15 +80,6 @@ class Plugin extends BasePlugin
         if (Craft::$app instanceof ConsoleApplication) {
             $this->controllerNamespace = 'lameco\\rankroute\\console\\controllers';
         }
-
-        // Legacy action paths from craft-entry-optimizer and craft-seo-import keep
-        // dispatching through this plugin until each site's n8n flows migrate (ADR 0002).
-        Craft::$app->setModule('_craft-entry-optimizer', $this);
-        Craft::$app->setModule('_craft-seo-import', $this);
-        $this->controllerMap = [
-            'optimized-entry' => OptimizerController::class,
-            'api' => SeoController::class,
-        ];
 
         // Registration order is load-bearing: specialised handlers first, Default last
         // (craft-entry-optimizer 1.0.7, Plugin::init()).

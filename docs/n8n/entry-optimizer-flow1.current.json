@@ -532,7 +532,7 @@
     },
     {
       "parameters": {
-        "url": "=https://www.avineon-tensing.com/actions/_craft-entry-optimizer/optimized-entry/export?slug={{ $json.slug }}",
+        "url": "=https://www.avineon-tensing.com/actions/rankroute/optimizer/export?slug={{ $json.slug }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -559,7 +559,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://www.avineon-tensing.com/actions/_craft-entry-optimizer/optimized-entry/import",
+        "url": "https://www.avineon-tensing.com/actions/rankroute/optimizer/import",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -7859,7 +7859,7 @@
       },
       {
         "parameters": {
-          "url": "=https://www.avineon-tensing.com/actions/_craft-entry-optimizer/optimized-entry/export?slug={{ $json.slug }}",
+          "url": "=https://www.avineon-tensing.com/actions/rankroute/optimizer/export?slug={{ $json.slug }}",
           "sendHeaders": true,
           "headerParameters": {
             "parameters": [
@@ -7886,7 +7886,7 @@
       {
         "parameters": {
           "method": "POST",
-          "url": "https://www.avineon-tensing.com/actions/_craft-entry-optimizer/optimized-entry/import",
+          "url": "https://www.avineon-tensing.com/actions/rankroute/optimizer/import",
           "sendHeaders": true,
           "headerParameters": {
             "parameters": [

@@ -1,7 +1,13 @@
 # ADR 0002: Legacy action aliases by registering the plugin under the old module ids
 
 Date: 2026-09-14
-Status: accepted
+Status: superseded (2026-12-24, aliases removed in 1.0.0)
+
+> **2026-12-24:** 1.0.0 removes both module ids and the `controllerMap`; the old action paths
+> no longer dispatch. This was safe because the production access logs of the five sites
+> running the plugin, complete from 11 December 2026, contain no call to an old path, and the
+> one active n8n flow that still used them was converted to the `rankroute/*` paths on
+> 24 December 2026. The rest of this ADR is history.
 
 ## Context
 
