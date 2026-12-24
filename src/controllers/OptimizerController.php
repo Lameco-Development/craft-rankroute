@@ -10,14 +10,12 @@ use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
 /**
- * `rankroute/optimizer/*`, also reachable as the legacy `_craft-entry-optimizer/optimized-entry`
- * (ADR 0002).
+ * `rankroute/optimizer/*`: the optimizer flow (CONTEXT.md) and the public status check.
  */
 class OptimizerController extends Controller
 {
     use ApiKeyAuthTrait;
 
-    public $defaultAction = 'status';
     public $enableCsrfValidation = false;
 
     /**

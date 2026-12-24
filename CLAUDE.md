@@ -42,7 +42,7 @@ One plugin replacing two: `lameco/craft-entry-optimizer` (export an element to J
 - `services/text/*`: `TextExtractor` (element → text items and non-empty Assets fields, `config/rankroute.php` excludes), `TextAddress`, `HtmlSkeleton`, `TextImportValidator`, `TextWriter` (values at addresses onto a draft, shared by import and create), `StructureSnapshot` (+ copy mode), `StructureCheck`, `Fingerprint`, `PlaceholderImage` (bundled `src/resources/rankroute-placeholder.png`, uploaded once), `SmokeRewrite`
 - `console/controllers/TextFlowController`: `rankroute/text-flow/smoke`, the per-site gate before the text flow is enabled
 
-Legacy action paths (`/actions/_craft-entry-optimizer/optimized-entry/*`, `/actions/_craft-seo-import/api/import`) are served by this plugin through the 0.0.x line, see `docs/adr/0002-legacy-action-aliases.md`. They and the `optimizer/*` endpoints stay unchanged for the n8n flows; the text flow has no legacy alias and its only client is the RankRoute backend (Laravel, separate `rankroute` repo).
+The action paths of the two old plugins (`/actions/_craft-entry-optimizer/optimized-entry/*`, `/actions/_craft-seo-import/api/import`) were removed in 1.0.0, see `docs/adr/0002-legacy-action-aliases.md`. The `optimizer/*` and `seo/import` endpoints stay unchanged for the n8n flows; the text flow's only client is the RankRoute backend (Laravel, separate `rankroute` repo).
 
 ## Auth
 

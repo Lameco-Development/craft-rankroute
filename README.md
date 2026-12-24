@@ -44,26 +44,20 @@ header is still unauthenticated (ADR 0001).
 
 ## Endpoints
 
-All paths are Craft action paths, so they are prefixed with `/actions/`. The legacy
-aliases are the action paths of the two plugins RankRoute replaces; they dispatch to the
-same controller actions and honour the same `RANKROUTE_API_KEY` — never the old env vars
-(ADR 0002).
+All paths are Craft action paths, so they are prefixed with `/actions/`.
 
-| Path | Method | Legacy alias | Params / body |
-|---|---|---|---|
-| `rankroute/optimizer/status` | GET | `_craft-entry-optimizer/optimized-entry` | — (public) |
-| `rankroute/optimizer/export` | GET | `_craft-entry-optimizer/optimized-entry/export` | `id` **or** `slug` (query) |
-| `rankroute/optimizer/import` | POST | `_craft-entry-optimizer/optimized-entry/import` | raw JSON export document |
-| `rankroute/seo/import` | POST | `_craft-seo-import/api/import` | raw JSON bulk meta items |
-| `rankroute/text/export` | GET | — | `url`, **or** `id` with optional `siteId` (query) |
-| `rankroute/text/import` | POST | — | JSON `{elementId, siteId, fingerprint, items}` |
-| `rankroute/text/create` | POST | — | JSON `{sourceElementId, siteId, fingerprint, slug, items}` |
-| `rankroute/text/verify` | GET | — | `draftId`, optional `siteId` (query) |
-| `rankroute/text/templates` | GET | — | optional `siteId` (query) |
-| `rankroute/text/sites` | GET | — | — |
-
-**Legacy aliases are removed in 0.1.0.** Removing them is a breaking change and waits for
-every site in `docs/migration.md` to be ticked off.
+| Path | Method | Params / body |
+|---|---|---|
+| `rankroute/optimizer/status` | GET | — (public) |
+| `rankroute/optimizer/export` | GET | `id` **or** `slug` (query) |
+| `rankroute/optimizer/import` | POST | raw JSON export document |
+| `rankroute/seo/import` | POST | raw JSON bulk meta items |
+| `rankroute/text/export` | GET | `url`, **or** `id` with optional `siteId` (query) |
+| `rankroute/text/import` | POST | JSON `{elementId, siteId, fingerprint, items}` |
+| `rankroute/text/create` | POST | JSON `{sourceElementId, siteId, fingerprint, slug, items}` |
+| `rankroute/text/verify` | GET | `draftId`, optional `siteId` (query) |
+| `rankroute/text/templates` | GET | optional `siteId` (query) |
+| `rankroute/text/sites` | GET | — |
 
 ### Status
 
@@ -679,7 +673,17 @@ Craft::$app->onInit(function() {
 
 ## Migrating from craft-entry-optimizer / craft-seo-import
 
-Per-site runbook, the six-site checklist and the checklist before switching a site to the
+The action paths of the old plugins stopped working in 1.0.0 (ADR 0002). Change the URLs in
+every client **before** updating a site to 1.0.0:
+
+| Old path | New path |
+|---|---|
+| `/actions/_craft-entry-optimizer/optimized-entry` | `/actions/rankroute/optimizer/status` |
+| `/actions/_craft-entry-optimizer/optimized-entry/export` | `/actions/rankroute/optimizer/export` |
+| `/actions/_craft-entry-optimizer/optimized-entry/import` | `/actions/rankroute/optimizer/import` |
+| `/actions/_craft-seo-import/api/import` | `/actions/rankroute/seo/import` |
+
+Per-site runbook, the state of each site and the checklist before switching a site to the
 text flow: [`docs/migration.md`](docs/migration.md).
 
 See `CONTEXT.md` for the vocabulary and `docs/adr/` for the decisions.

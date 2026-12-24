@@ -10,10 +10,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use yii\web\BadRequestHttpException;
 
 /**
- * The spike ADR 0002 is conditional on: every new action path, and every legacy alias
- * from craft-entry-optimizer/craft-seo-import, has to dispatch to the intended controller
- * action through the booted app. The aliasing depends on Yii's module/controllerMap
- * resolution (`Plugin::init()`), not on anything this test could fake at a lower level.
+ * Every action path has to dispatch to the intended controller action through the booted
+ * app, and the action paths of craft-entry-optimizer and craft-seo-import must not dispatch
+ * at all (ADR 0002). Both depend on Yii's module resolution, not on anything this test
+ * could fake at a lower level.
  */
 final class ActionDispatchTest extends IntegrationTestCase
 {
@@ -23,17 +23,13 @@ final class ActionDispatchTest extends IntegrationTestCase
     public static function routeProvider(): array
     {
         return [
-            'new optimizer status' => ['rankroute/optimizer/status', OptimizerController::class, 'status'],
-            'new optimizer export' => ['rankroute/optimizer/export', OptimizerController::class, 'export'],
-            'new optimizer import' => ['rankroute/optimizer/import', OptimizerController::class, 'import'],
-            'new seo import' => ['rankroute/seo/import', SeoController::class, 'import'],
+            'optimizer status' => ['rankroute/optimizer/status', OptimizerController::class, 'status'],
+            'optimizer export' => ['rankroute/optimizer/export', OptimizerController::class, 'export'],
+            'optimizer import' => ['rankroute/optimizer/import', OptimizerController::class, 'import'],
+            'seo import' => ['rankroute/seo/import', SeoController::class, 'import'],
             'text export' => ['rankroute/text/export', TextController::class, 'export'],
             'text import' => ['rankroute/text/import', TextController::class, 'import'],
             'text verify' => ['rankroute/text/verify', TextController::class, 'verify'],
-            'legacy optimized-entry (status)' => ['_craft-entry-optimizer/optimized-entry', OptimizerController::class, ''],
-            'legacy optimized-entry/export' => ['_craft-entry-optimizer/optimized-entry/export', OptimizerController::class, 'export'],
-            'legacy optimized-entry/import' => ['_craft-entry-optimizer/optimized-entry/import', OptimizerController::class, 'import'],
-            'legacy api/import' => ['_craft-seo-import/api/import', SeoController::class, 'import'],
         ];
     }
 
@@ -44,7 +40,7 @@ final class ActionDispatchTest extends IntegrationTestCase
         string $expectedActionId,
     ): void {
         // A web request loads the plugin, which registers it as a Yii module under its own
-        // handle and the two legacy ids (ADR 0002); createController() needs that done first.
+        // handle; createController() needs that done first.
         CraftHarness::useWebRequest();
 
         $resolved = Craft::$app->createController($route);
@@ -57,19 +53,32 @@ final class ActionDispatchTest extends IntegrationTestCase
         self::assertSame($expectedActionId, $actionId);
     }
 
-    public function testStatusIsReachableOnTheNewPathWithoutAKey(): void
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function removedLegacyRouteProvider(): array
     {
-        $response = $this->runAction('rankroute/optimizer/status');
-
-        self::assertSame(200, $response->getStatusCode());
-        self::assertStatusPayload($response->data);
+        return [
+            'optimized-entry' => ['_craft-entry-optimizer/optimized-entry'],
+            'optimized-entry/export' => ['_craft-entry-optimizer/optimized-entry/export'],
+            'optimized-entry/import' => ['_craft-entry-optimizer/optimized-entry/import'],
+            'api/import' => ['_craft-seo-import/api/import'],
+        ];
     }
 
-    public function testStatusIsReachableOnTheLegacyPathWithoutAKey(): void
+    #[DataProvider('removedLegacyRouteProvider')]
+    public function testRemovedLegacyRouteDoesNotResolve(string $route): void
     {
-        // '' as the action id (see routeProvider) is $defaultAction taking over — the
-        // index route is the legacy health check (ADR 0002).
-        $response = $this->runAction('_craft-entry-optimizer/optimized-entry');
+        CraftHarness::useWebRequest();
+
+        $resolves = Craft::$app->createController($route) !== false;
+
+        self::assertFalse($resolves, "\"{$route}\" still resolves to a controller.");
+    }
+
+    public function testStatusIsReachableWithoutAKey(): void
+    {
+        $response = $this->runAction('rankroute/optimizer/status');
 
         self::assertSame(200, $response->getStatusCode());
         self::assertStatusPayload($response->data);
@@ -98,54 +107,7 @@ final class ActionDispatchTest extends IntegrationTestCase
         ], $data);
     }
 
-    /**
-     * Export/import are implemented as of issue #2 (business behaviour lives in
-     * OptimizerExportImportTest, including the legacy-vs-new document parity check); here
-     * only dispatch is under test, so no request body is required to prove the legacy path
-     * reached the real action instead of the stub.
-     */
-    public function testLegacyExportDispatchesThroughToOptimizerExport(): void
-    {
-        $this->setApiKey('correct-key');
-
-        try {
-            $this->runAction('_craft-entry-optimizer/optimized-entry/export', 'Bearer correct-key');
-            self::fail('Expected a BadRequestHttpException.');
-        } catch (BadRequestHttpException $e) {
-            self::assertSame('An element ID or slug is required.', $e->getMessage());
-        }
-    }
-
-    public function testLegacyImportDispatchesThroughToOptimizerImport(): void
-    {
-        $this->setApiKey('correct-key');
-
-        try {
-            $this->runAction('_craft-entry-optimizer/optimized-entry/import', 'Bearer correct-key');
-            self::fail('Expected a BadRequestHttpException.');
-        } catch (BadRequestHttpException $e) {
-            self::assertSame('No JSON data provided in request body.', $e->getMessage());
-        }
-    }
-
-    /**
-     * Bulk meta import is implemented as of issue #3 (business behaviour lives in
-     * SeoBulkImportTest); here only dispatch is under test, so an empty body is enough to
-     * prove the legacy path reaches the real action instead of the stub.
-     */
-    public function testLegacySeoImportDispatchesThroughToSeoImport(): void
-    {
-        $this->setApiKey('correct-key');
-
-        try {
-            $this->runAction('_craft-seo-import/api/import', 'Bearer correct-key', rawBody: '');
-            self::fail('Expected a BadRequestHttpException.');
-        } catch (BadRequestHttpException $e) {
-            self::assertSame('No JSON data provided in request body.', $e->getMessage());
-        }
-    }
-
-    public function testNewSeoImportDispatchesThroughToSeoImport(): void
+    public function testSeoImportDispatchesThroughToSeoImport(): void
     {
         $this->setApiKey('correct-key');
 

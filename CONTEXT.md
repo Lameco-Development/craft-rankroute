@@ -159,15 +159,14 @@ _Avoid_: n8n, the pipeline
 ### Compatibility
 
 **Legacy alias**:
-An action path from `craft-entry-optimizer` or `craft-seo-import` that this plugin still
-answers, so n8n flows keep working until each site's flows are migrated. Removed in 0.1.0.
+An action path from `craft-entry-optimizer` or `craft-seo-import` that this plugin answered
+through 0.3.0. Removed in 1.0.0 (ADR 0002).
 
 ## Boundaries
 
-- There are two clients. n8n uses the optimizer flow, the bulk meta flow and the legacy
-  aliases until each site moves; the RankRoute backend uses the text flow. Payload and
-  response shapes are contracts with those clients; changing a key is a breaking change
-  even when Craft would not notice.
+- There are two clients. n8n uses the optimizer flow and the bulk meta flow until each site
+  moves; the RankRoute backend uses the text flow. Payload and response shapes are contracts
+  with those clients; changing a key is a breaking change even when Craft would not notice.
 - SEOmatic is optional at runtime. The bulk meta flow needs it and says so; the optimizer
   flow works without it.
 - The plugin never publishes in the optimizer flow and never creates drafts in the bulk

@@ -8,9 +8,8 @@ use yii\web\BadRequestHttpException;
 use yii\web\Response;
 
 /**
- * `rankroute/seo/import`, also reachable as the legacy `_craft-seo-import/api/import`
- * (ADR 0002). Bulk-writes SEOmatic meta title/description onto the live element,
- * addressed by URL (CONTEXT.md — Bulk meta flow); nothing is drafted or reviewed.
+ * `rankroute/seo/import`. Bulk-writes SEOmatic meta title/description onto the live
+ * element, addressed by URL (CONTEXT.md — Bulk meta flow); nothing is drafted or reviewed.
  */
 class SeoController extends Controller
 {

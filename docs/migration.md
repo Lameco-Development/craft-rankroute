@@ -4,13 +4,12 @@ Replaces `lameco/craft-entry-optimizer` and/or `lameco/craft-seo-import` with
 `lameco/craft-rankroute` on one site. Run the steps in order — step 3 in particular is not
 reorderable.
 
-The legacy action paths keep working through the 0.0.x line (ADR 0002), so the plugin swap
-and the n8n flow update do not have to happen in the same maintenance window. They do both
-have to happen before 0.1.0, which removes the aliases.
+The action paths of the old plugins do not exist in 1.0.0 (ADR 0002), so every n8n flow of
+the site must call the new paths (step 7) before it runs against 1.0.0:
 
-> **Tensing flow 1 is active in production.** Update its HTTP nodes during a window in
-> which the flow is not executing, and expect the swap to be visible to whoever watches
-> that flow.
+- **Site on RankRoute 0.x:** the new paths already answer there. Do step 7 first, then update
+  the plugin to 1.0.0.
+- **Site still on the old plugins:** keep its flows off from step 3 until step 7 is done.
 
 ## 1. Gate — Craft 5.8 or later
 
@@ -50,11 +49,6 @@ uninstall migration is code that ships inside the plugin package. Remove the pac
 first, and `php craft plugin/uninstall` has nothing left to run: the rows stay behind in
 the `plugins` table as orphans, and Craft then reports an installed plugin whose class it
 cannot load.
-
-A second reason to uninstall rather than leave them side by side: RankRoute registers
-itself under the module ids `_craft-entry-optimizer` and `_craft-seo-import` to serve the
-legacy paths. With an old plugin still installed, which module wins those ids is undefined
-(ADR 0002).
 
 ## 4. Swap the Composer requires
 
@@ -109,6 +103,9 @@ Two nodes per site, one per flow:
 | Flow 1 — Entry Optimizer | `/actions/_craft-entry-optimizer/optimized-entry/export` and `/import` | `/actions/rankroute/optimizer/export` and `/import` |
 | Flow 2 — SEO bulk-fill | `/actions/_craft-seo-import/api/import` | `/actions/rankroute/seo/import` |
 
+Anything that polls the old status check, `/actions/_craft-entry-optimizer/optimized-entry`, moves
+to `/actions/rankroute/optimizer/status`.
+
 For each node: change the URL, and change the `Authorization: Bearer` value to the site's
 `RANKROUTE_API_KEY`.
 
@@ -117,27 +114,23 @@ flow copy embeds the secret inline in the node, which means the key is duplicate
 and per flow copy, and is visible to anyone who can open the flow. A credential is set
 once and referenced.
 
-Because the legacy aliases still answer in 0.0.x, an un-updated node keeps working — which
-is exactly why this step gets ticked off explicitly rather than assumed.
+A node that still has an old URL gets a `404` from 1.0.0.
 
-## 8. Tick the checklist
+## State on 24 December 2026
 
-## Site checklist
+| Site | State |
+|---|---|
+| avineon ("tensing" in earlier versions of this page) | RankRoute 0.3.0 active |
+| boomfeestdag | RankRoute 0.3.0 active |
+| esthec | RankRoute 0.3.0 active |
+| krt | RankRoute 0.3.0 active |
+| lameco | RankRoute 0.3.0 active |
+| qtc | old plugins removed |
+| sailwise | old plugins removed |
 
-| Site | Old plugins | 1. Craft ≥ 5.8 | 2. Key | 3. Uninstall | 4. Composer | 5. Install | 6. Smoke | 7. n8n nodes |
-|---|---|---|---|---|---|---|---|---|
-| tensing | entry-optimizer (**flow 1 active**), seo-import | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| boomfeestdag | entry-optimizer, seo-import | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| qtc | entry-optimizer, seo-import | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| sailwise | entry-optimizer, seo-import | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| esthec | entry-optimizer, seo-import | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| krt | seo-import only | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-
-Confirm per site which of the two plugins is actually installed before running step 3 —
-the "old plugins" column records the expectation, not a verified inventory.
-
-**0.1.0 is blocked until every row is complete.** That release removes the legacy aliases,
-and any flow still pointing at an old path breaks the moment it ships.
+- The active Tensing flow was converted to the new paths on 24 December 2026 and has not run
+  since.
+- 17 inactive n8n flows still hold old URLs. Change them (step 7) before reactivating one.
 
 ## Before switching a site to the text flow
 

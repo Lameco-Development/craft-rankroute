@@ -25,7 +25,6 @@ final class ApiKeyAuthTest extends ContentFixtureTestCase
         return [
             'optimizer export' => ['rankroute/optimizer/export'],
             'seo import' => ['rankroute/seo/import'],
-            'legacy seo import' => ['_craft-seo-import/api/import'],
         ];
     }
 
