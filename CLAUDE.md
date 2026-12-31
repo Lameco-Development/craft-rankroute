@@ -21,7 +21,7 @@ Integration tests boot a real Craft app against a MySQL database named in `tests
 
 - PRs are squash-merged into `main`. The PR title must be a Conventional Commit (`feat:`/`fix:`/`refactor:`/`test:`/`chore:`/`ci:`/`docs:`) — it becomes the squash commit message that release-please reads.
 - release-please owns versioning, tags, releases, and `CHANGELOG.md`; never edit those by hand. The first release is `0.0.1` (pinned via `initial-version` in `release-please-config.json`).
-- CI (`.github/workflows/ci.yml`) runs ECS, PHPStan and the full PHPUnit suite (unit + integration, MySQL service container) on PHP 8.2 and 8.4, on PRs and pushes to `main`.
+- CI (`.github/workflows/ci.yml`) runs ECS, PHPStan and the full PHPUnit suite (unit + integration, MySQL service container) on PHP 8.2 and 8.4, plus one `composer audit`, on PRs and pushes to `main`.
 
 ## What this plugin is
 
